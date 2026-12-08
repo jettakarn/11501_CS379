@@ -1,0 +1,35 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# C/C++ local testbench build outputs
+build/
+*.o
+*.out
+*.exe
+
+# Vitis HLS / Vivado HLS / Vivado temporary directories & logs
+hls_work/
+hls_proj*/
+vivado_proj*/
+.Xil/
+*.jou
+*.log
+*.str
+*.hbs
+.apc/
+.settings/
+solution*/
+
+# Large FPGA bitstreams (keep .tcl / .py scripts in git instead; archive final release bitstream separately)
+*.bit
+*.ltx
+
+# OS / Editor files
+.DS_Store
+*.swp
+*~
+.vscode/

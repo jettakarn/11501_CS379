@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="520.0" y="34.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1A1A1A" text-anchor="middle">Cycle Breakdown Across Representative Design Points (DP1 - DP8)</text>
+<text x="520.0" y="56.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" fill="#555555" text-anchor="middle">Stacked Compute Cycles vs. Memory/DMA I/O Cycles (Illustrating Partitioning II Penalty &amp; Roofline Transition)</text>
+<rect x="95.0" y="80.0" width="900.0" height="405.0" fill="#FAFAFC" stroke="#CCCCCC" stroke-width="1.0"/>
+<line x1="95.0" y1="485.0" x2="995.0" y2="485.0" stroke="#E4E4EC" stroke-width="1.5"/>
+<text x="85.0" y="489.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1A1A1A" text-anchor="end">0k</text>
+<line x1="95.0" y1="404.0" x2="995.0" y2="404.0" stroke="#E4E4EC" stroke-width="1.5"/>
+<text x="85.0" y="408.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1A1A1A" text-anchor="end">69k</text>
+<line x1="95.0" y1="323.0" x2="995.0" y2="323.0" stroke="#E4E4EC" stroke-width="1.5"/>
+<text x="85.0" y="327.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1A1A1A" text-anchor="end">139k</text>
+<line x1="95.0" y1="242.0" x2="995.0" y2="242.0" stroke="#E4E4EC" stroke-width="1.5"/>
+<text x="85.0" y="246.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1A1A1A" text-anchor="end">208k</text>
+<line x1="95.0" y1="161.0" x2="995.0" y2="161.0" stroke="#E4E4EC" stroke-width="1.5"/>
+<text x="85.0" y="165.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1A1A1A" text-anchor="end">278k</text>
+<line x1="95.0" y1="80.0" x2="995.0" y2="80.0" stroke="#E4E4EC" stroke-width="1.5"/>
+<text x="85.0" y="84.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1A1A1A" text-anchor="end">347k</text>
+<text x="18.0" y="68.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1A1A1A" text-anchor="start">Predicted Cycles (thousands)</text>
+<rect x="122.0" y="174.5" width="58.5" height="310.5" fill="#3B7DDD" stroke="#FFFFFF" stroke-width="1.0"/>
+<rect x="122.0" y="165.0" width="58.5" height="9.6" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.0"/>
+<text x="151.2" y="147.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A" text-anchor="middle">274.4k cyc</text>
+<text x="151.2" y="160.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#444444" text-anchor="middle">(II=1, 1PE)</text>
+<text x="151.2" y="505.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="middle">DP1</text>
+<text x="151.2" y="521.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#333333" text-anchor="middle">Base_MNK_Full</text>
+<text x="151.2" y="537.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#666666" text-anchor="middle">T=64x64x64</text>
+<text x="151.2" y="551.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1B7F5C" text-anchor="middle">BRAM=16</text>
+<rect x="234.5" y="179.1" width="58.5" height="305.9" fill="#3B7DDD" stroke="#FFFFFF" stroke-width="1.0"/>
+<rect x="234.5" y="132.8" width="58.5" height="46.3" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.0"/>
+<text x="263.8" y="114.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A" text-anchor="middle">302.0k cyc</text>
+<text x="263.8" y="127.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#444444" text-anchor="middle">(II=1, 1PE)</text>
+<text x="263.8" y="505.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="middle">DP2</text>
+<text x="263.8" y="521.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#333333" text-anchor="middle">OuterK_KMN_T16</text>
+<text x="263.8" y="537.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#666666" text-anchor="middle">T=16x16x16</text>
+<text x="263.8" y="551.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1B7F5C" text-anchor="middle">BRAM=3</text>
+<rect x="347.0" y="179.1" width="58.5" height="305.9" fill="#3B7DDD" stroke="#FFFFFF" stroke-width="1.0"/>
+<rect x="347.0" y="132.8" width="58.5" height="46.3" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.0"/>
+<text x="376.2" y="114.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A" text-anchor="middle">302.0k cyc</text>
+<text x="376.2" y="127.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#444444" text-anchor="middle">(II=1, 1PE)</text>
+<text x="376.2" y="505.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="middle">DP3</text>
+<text x="376.2" y="521.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#333333" text-anchor="middle">MidK_MKN_T16</text>
+<text x="376.2" y="537.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#666666" text-anchor="middle">T=16x16x16</text>
+<text x="376.2" y="551.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1B7F5C" text-anchor="middle">BRAM=3</text>
+<rect x="459.5" y="160.0" width="58.5" height="325.0" fill="#3B7DDD" stroke="#FFFFFF" stroke-width="1.0"/>
+<rect x="459.5" y="135.2" width="58.5" height="24.8" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.0"/>
+<text x="488.8" y="117.2" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A" text-anchor="middle">300.0k cyc</text>
+<text x="488.8" y="130.2" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#444444" text-anchor="middle">(II=1, 1PE)</text>
+<text x="488.8" y="505.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="middle">DP4</text>
+<text x="488.8" y="521.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#333333" text-anchor="middle">Tiled_MNK_T16</text>
+<text x="488.8" y="537.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#666666" text-anchor="middle">T=16x16x16</text>
+<text x="488.8" y="551.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1B7F5C" text-anchor="middle">BRAM=3</text>
+<rect x="572.0" y="322.4" width="58.5" height="162.6" fill="#3B7DDD" stroke="#FFFFFF" stroke-width="1.0"/>
+<rect x="572.0" y="297.6" width="58.5" height="24.8" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.0"/>
+<text x="601.2" y="279.6" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A" text-anchor="middle">160.7k cyc</text>
+<text x="601.2" y="292.6" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#444444" text-anchor="middle">(II=2, 4PE)</text>
+<text x="601.2" y="505.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="middle">DP5</text>
+<text x="601.2" y="521.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#333333" text-anchor="middle">UnrollN4_NoPart</text>
+<text x="601.2" y="537.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#666666" text-anchor="middle">T=16x16x16</text>
+<text x="601.2" y="551.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1B7F5C" text-anchor="middle">BRAM=3</text>
+<rect x="684.5" y="403.6" width="58.5" height="81.4" fill="#3B7DDD" stroke="#FFFFFF" stroke-width="1.0"/>
+<rect x="684.5" y="378.8" width="58.5" height="24.8" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.0"/>
+<text x="713.8" y="360.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A" text-anchor="middle">91.1k cyc</text>
+<text x="713.8" y="373.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#444444" text-anchor="middle">(II=1, 4PE)</text>
+<text x="713.8" y="505.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="middle">DP6</text>
+<text x="713.8" y="521.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#333333" text-anchor="middle">UnrollN4_Part4</text>
+<text x="713.8" y="537.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#666666" text-anchor="middle">T=16x16x16</text>
+<text x="713.8" y="551.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1B7F5C" text-anchor="middle">BRAM=9</text>
+<rect x="797.0" y="464.7" width="58.5" height="20.3" fill="#3B7DDD" stroke="#FFFFFF" stroke-width="1.0"/>
+<rect x="797.0" y="450.2" width="58.5" height="14.4" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.0"/>
+<text x="826.2" y="432.2" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A" text-anchor="middle">29.8k cyc</text>
+<text x="826.2" y="445.2" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#444444" text-anchor="middle">(II=1, 16PE)</text>
+<text x="826.2" y="505.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="middle">DP7</text>
+<text x="826.2" y="521.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#333333" text-anchor="middle">2DPE_4x4_TypeD</text>
+<text x="826.2" y="537.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#666666" text-anchor="middle">T=32x32x32</text>
+<text x="826.2" y="551.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1B7F5C" text-anchor="middle">BRAM=12</text>
+<rect x="909.5" y="479.9" width="58.5" height="5.1" fill="#3B7DDD" stroke="#FFFFFF" stroke-width="1.0"/>
+<rect x="909.5" y="467.9" width="58.5" height="12.0" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.0"/>
+<text x="938.8" y="449.9" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A" text-anchor="middle">14.7k cyc</text>
+<text x="938.8" y="462.9" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#444444" text-anchor="middle">(II=1, 64PE)</text>
+<text x="938.8" y="505.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="middle">DP8</text>
+<text x="938.8" y="521.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#333333" text-anchor="middle">2DPE_8x8_FullK</text>
+<text x="938.8" y="537.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="normal" fill="#666666" text-anchor="middle">T=32x32x64</text>
+<text x="938.8" y="551.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1B7F5C" text-anchor="middle">BRAM=24</text>
+<rect x="685.0" y="94.0" width="295.0" height="62.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0"/>
+<rect x="699.0" y="106.0" width="16.0" height="14.0" fill="#3B7DDD" stroke="none" stroke-width="1.0"/>
+<text x="723.0" y="118.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="start">Compute Cycles (MAC Pipeline + II)</text>
+<rect x="699.0" y="130.0" width="16.0" height="14.0" fill="#F59E0B" stroke="none" stroke-width="1.0"/>
+<text x="723.0" y="142.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1A1A1A" text-anchor="start">External Memory / AXI-DMA I/O Cycles</text>
+</svg>

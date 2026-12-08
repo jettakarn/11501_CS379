@@ -1,0 +1,33 @@
+{
+  "M": 64,
+  "N": 64,
+  "K": 64,
+  "input_dtype": "int16",
+  "acc_dtype": "int32",
+  "seed": 42,
+  "min_val": -12,
+  "max_val": 12,
+  "total_macs": 262144,
+  "total_ops": 524288,
+  "total_bytes": 32768,
+  "arithmetic_intensity_ops_per_byte": 16.0,
+  "checksum": -24668,
+  "c_min": -1628,
+  "c_max": 1343,
+  "platform": {
+    "machine": "x86_64",
+    "system": "Linux",
+    "python": "3.12.3",
+    "numpy": "1.26.4"
+  },
+  "benchmark": {
+    "numpy_min_ms": 0.177908,
+    "numpy_median_ms": 0.179055,
+    "numpy_mean_ms": 0.18151,
+    "numpy_gops": 2.928075,
+    "numpy_mops": 2928.0754,
+    "naive_python_ms": 18.4479,
+    "naive_python_mops": 28.42,
+    "numpy_speedup_over_naive": 103.03
+  }
+}

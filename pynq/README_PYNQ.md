@@ -1,36 +1,36 @@
-# PYNQ-Z2 上板整合指南 (AXI-Stream + AXI DMA 銜接說明)
+# PYNQ-Z2 Board Integration Guide (AXI-Stream + AXI DMA)
 
-目前專案已完成離線軟體基準 (`sw/`)、分析預測模型 (`dse/`) 與參數化 HLS 核心 (`hls/`)。當您準備進入 **Week 2 / Week 3** 連接實體 **PYNQ-Z2 (`xc7z020clg400-1`, PL Clock = 100 MHz)** 時，可依下列步驟無縫接軌：
-
----
-
-## 1. HLS 核心接上 AXI-Stream (`hls::stream`) 的建議做法
-
-目前 `hls/gemm_kernel.cpp` 已將「計算核心 (`gemm_accel`)」與資料型別 (`in_t`, `acc_t`) 模組化，且支援編譯期切換介面模式：
-- `INTERFACE_MODE == 0`（預設）：標準陣列介面，最適合快速執行 `g++` 批次數值驗證、Vitis HLS C-sim 與 DSE 批次合成評估核心週期與 BRAM 用量。
-- 當要串接 **Vivado AXI DMA** 時，建議使用 **32-bit AXI-Stream (`ap_axiu<32, 0, 0, 0>`)**：
-  - 輸入通道 (`s_axis_in`)：依序串流送入矩陣 `A` (`M*K` 個元素) 與矩陣 `B` (`K*N` 個元素)。若 `in_t` 為 `int16_t`，可每筆 32-bit Beat 打包 2 個 `int16_t`（提升 2 倍 DMA 傳輸頻寬），或每筆 32-bit 放 1 個元素以簡化初版驗證。
-  - 輸出通道 (`m_axis_out`)：串流送出矩陣 `C` (`M*N` 個 `int32_t` 元素)。
-  - **`TLAST` 關鍵檢查（避免 AXI DMA `sendchannel.wait()` / `recvchannel.wait()` 卡死）**：
-    - 在輸出最後一筆元素 (`idx == MAT_M * MAT_N - 1`) 時，**務必設定 `pkt.last = 1`**，其餘皆為 `pkt.last = 0`！
-    - 控制介面若設為 `#pragma HLS INTERFACE ap_ctrl_none port=return`，由資料流自動觸發執行，Python 端就不需額外透過 AXI-Lite 寫 `ap_start`。
+The offline software baseline (`sw/`), analytical DSE model (`dse/`), and parameterized HLS kernel (`hls/`) are ready. When moving to **Week 2 / Week 3** hardware integration on a physical **PYNQ-Z2 (`xc7z020clg400-1`, PL Clock = 100 MHz)**, follow the steps below.
 
 ---
 
-## 2. Vivado Block Design 檢查清單 (100 MHz)
+## 1. Wrapping the HLS Kernel with AXI-Stream (`hls::stream`)
 
-1. 加入 **ZYNQ7 Processing System**，啟用 `FCLK_CLK0 = 100 MHz` 與 `S_AXI_HP0` (64-bit 或 32-bit High Performance Slave Port)。
-2. 加入 **AXI Direct Memory Access (AXI DMA)**：
-   - **關閉 Scatter Gather Engine**（取消勾選 `Enable Scatter Gather Engine`，使用 Simple DMA 模式）。
-   - `Width of Buffer Length Register` 調大至 **23 bits**（預設 14 bits 最大僅能傳 16 KB，若測 `128x128 int32 = 64 KB` 會溢位截斷！）。
-3. 將 `AXI DMA` 的 `M_AXIS_MM2S` 接到 `gemm_axis` IP 的輸入流、`gemm_axis` 的輸出流接回 `AXI DMA` 的 `S_AXIS_S2MM`。
-4. 產生 Bitstream 後，同時匯出並重新命名為**同名成對檔案**：`gemm_dse.bit` 與 `gemm_dse.hwh`（缺 `.hwh` 或版本不一致會導致 PYNQ 無法解析 DMA 暫存器）。
+`hls/gemm_kernel.cpp` separates the compute core (`gemm_accel`) from the interface layer and supports compile-time interface selection via `hls/gemm_config.h`:
+- `USE_AXIS_INTERFACE == 0` (default): Standard array interface, ideal for fast `g++` batch verification, Vitis HLS C-sim, and DSE batch synthesis to measure core cycle latency and BRAM usage.
+- `USE_AXIS_INTERFACE == 1` (`gemm_axis` top function): Enables **32-bit AXI-Stream (`ap_axiu<32, 0, 0, 0>`)** ports for **Vivado AXI DMA**:
+  - Input stream (`s_axis_in`): Streams Matrix `A` (`M*K` elements) followed by Matrix `B` (`K*N` elements). For `int16_t` inputs, you can optionally pack two `int16_t` elements per 32-bit beat to double DMA throughput, or send 1 element per 32-bit word first for bring-up simplicity.
+  - Output stream (`m_axis_out`): Streams Matrix `C` (`M*N` `int32_t` elements).
+  - **Critical `TLAST` check (prevents `sendchannel.wait()` / `recvchannel.wait()` hangs)**:
+    - Assert **`pkt.last = 1`** on the very last output element (`i == MAT_M - 1 && j == MAT_N - 1`), and `pkt.last = 0` on all prior beats.
+    - Using `#pragma HLS INTERFACE ap_ctrl_none port=return` lets the IP run continuously from stream data without requiring AXI-Lite `ap_start` writes from Python.
 
 ---
 
-## 3. PYNQ-Z2 Python Driver 對照範本
+## 2. Vivado Block Design Checklist (100 MHz)
 
-在 PYNQ-Z2 板端可直接載入 `sw/gemm_baseline.py` 匯出的 `A.bin`、`B.bin`、`C_golden.bin` 做硬體與黃金參考對照：
+1. Add **ZYNQ7 Processing System**, configure `FCLK_CLK0 = 100 MHz`, and enable `S_AXI_HP0` (64-bit or 32-bit High-Performance Slave Port).
+2. Add **AXI Direct Memory Access (AXI DMA)**:
+   - **Disable Scatter Gather Engine** (uncheck `Enable Scatter Gather Engine` to use Simple DMA mode).
+   - Increase `Width of Buffer Length Register` to **23 bits** (the default 14-bit width caps transfers below 16 KB, which truncates `64x64 int32` = 16 KB or `128x128 int32` = 64 KB transfers).
+3. Connect `AXI DMA` `M_AXIS_MM2S` -> `gemm_axis` `s_axis_in`, and `gemm_axis` `m_axis_out` -> `AXI DMA` `S_AXIS_S2MM`.
+4. After bitstream generation, export and rename the matching pair: `gemm_dse.bit` and `gemm_dse.hwh` (PYNQ requires an exact-matching `.hwh` file to parse DMA registers).
+
+---
+
+## 3. PYNQ-Z2 Python Driver Reference Template
+
+On PYNQ-Z2, load the `A.bin`, `B.bin`, and `C_golden.bin` test vectors exported by `sw/gemm_baseline.py` to verify hardware output against the golden reference:
 
 ```python
 import time
@@ -41,7 +41,7 @@ M, N, K = 64, 64, 64
 ol = Overlay("gemm_dse.bit")
 dma = ol.axi_dma_0
 
-# 讀取離線產生的測試向量 (或直接於板端呼叫 gemm_baseline.py)
+# Load offline-generated golden vectors (or invoke gemm_baseline.py directly on the board)
 A = np.fromfile("A.bin", dtype=np.int16).reshape(M, K)
 B = np.fromfile("B.bin", dtype=np.int16).reshape(K, N)
 C_golden = np.fromfile("C_golden.bin", dtype=np.int32).reshape(M, N)

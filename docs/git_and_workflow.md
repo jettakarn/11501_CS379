@@ -1,25 +1,25 @@
-# Git 版本控制規範與三週開發流程指南 (B7 Project)
+# Git Workflow Conventions and 3-Week Development Guide (Project B7)
 
-本文件說明 `11501_CS379` 儲存庫的分支管理、Commit 訊息慣例，以及如何對應課程 **Tier B Progress Kit (Dec 1–21, 2026)** 的三週檢查點。
+This document defines the branching strategy, commit message conventions, and 3-week milestone alignment (**Tier B Progress Kit, Dec 1–21, 2026**) for the `11501_CS379` repository.
 
 ---
 
-## 1. 目前儲存庫狀態與首次推送注意事項
+## 1. Repository Status and Initial Push Notes
 
-檢視目前本地端 Git 狀態：
-- 本地預設分支名稱為 `master`，遠端 (`origin`) 預設分支為 `origin/main`（指向同一個初始 commit `bd12ad7`）。
-- **建議在首次 commit 後將本地分支統一對齊為 `main`**，避免後續 push 產生 `master` 與 `main` 雙分支：
+Current local repository state:
+- The initial local branch is named `master`, while the remote (`origin`) default branch is `origin/main` (both pointing to initial commit `bd12ad7`).
+- **Rename the local branch to `main` before your first push** so that `master` and `main` do not diverge as separate branches on the remote:
 
 ```bash
 cd "/home/jetson/Desktop/Embedded Labs/LFR_B7/gh-repo"
 
-# 1. 檢視變更檔案
+# 1. Inspect modified and untracked files
 git status
 
-# 2. 將本地分支重新命名為 main，並追蹤 origin/main
+# 2. Rename local branch to main and track origin/main
 git branch -M main
 
-# 3. 加入所有基礎骨架與模型檔案並由您本人 Commit & Push
+# 3. Stage, commit, and push
 git add .
 git commit -m "feat(init): add GEMM software baseline, Ma2017 DSE model, and parameterized HLS kernel"
 git push -u origin main
@@ -27,51 +27,53 @@ git push -u origin main
 
 ---
 
-## 2. 建議分支策略 (Branching Strategy)
+## 2. Recommended Branching Strategy
 
-多人協作或分階段實驗時，建議保持 `main` 為隨時可編譯/可重現數據的穩定版本：
+During team collaboration or multi-stage hardware experiments, keep `main` in a clean, reproducible state that builds and passes numerical verification:
 
-| 分支名稱 | 用途說明 | 對應角色 (Progress Kit) |
+| Branch Name | Purpose | Progress Kit Role |
 | :--- | :--- | :--- |
-| `main` | 穩定主幹：通過數值驗證的程式碼、DSE 模型結果與每週進度報告數據 | 全員 |
-| `feat/hls-axis-dma` | 將 `hls/gemm_kernel.cpp` 封裝為 AXI-Stream (`hls::stream`) 並接上 Vivado AXI DMA | Hardware |
-| `feat/pynq-driver` | PYNQ-Z2 Jupyter / Python `Overlay` 驅動、A9 實測基準與功耗量測 | Python Driver |
-| `exp/dse-sweep` | Week 3 批次合成 6~8 組設計點、收集 `csynth.xml` / 上板實測數據並繪製論文對照圖 | Evaluation & Report |
+| `main` | Stable trunk: verified code, DSE model outputs, and weekly check-in numbers | All Members |
+| `feat/hls-axis-dma` | AXI-Stream (`hls::stream`) integration and Vivado AXI DMA Block Design | Hardware |
+| `feat/pynq-driver` | PYNQ-Z2 Jupyter / Python `Overlay` driver, A9 baseline, and power measurements | Python Driver |
+| `exp/dse-sweep` | Week 3 batch synthesis of 6–8 design points, `csynth.xml` / board measurements, and paper comparison plots | Evaluation & Report |
 
 ---
 
-## 3. Commit 訊息建議格式
+## 3. Commit Message Convention
 
-採用簡潔的 `<type>(<scope>): <summary>` 格式，方便最終撰寫 IEEE 6–8 頁報告時回溯實驗紀錄：
+Use `<type>(<scope>): <summary>` so experimental milestones remain easy to trace when writing the final 6–8 page IEEE report:
 
-- `feat(sw): ...` — 新增或擴充 Python 軟體基準 / PYNQ 驅動功能
-- `feat(dse): ...` — 更新 `dse_model.py` 分析公式或新增設計點圖表
-- `feat(hls): ...` — 修改 HLS 核心 pragma、loop nest 或 AXI-Stream 介面
-- `exp(board): ...` — 記錄 PYNQ-Z2 上板實測數據（延遲、LUT/DSP/BRAM、功耗）
-- `docs(report): ...` — 更新 README、每週 check-in 數據或報告圖表
-
----
-
-## 4. 哪些檔案應該版控？哪些不該放入 Git？
-
-- **應該納入 Git (`git add`)**：
-  - 所有原始碼與腳本：`sw/*.py`、`dse/*.py`、`hls/*.h`、`hls/*.cpp`、`scripts/*.py`、`scripts/*.tcl`
-  - 輕量級參考配置與分析圖表：`dse/results/*.csv`、`dse/results/*.md`、`dse/results/*.svg`、`dse/results/*.png`
-  - 固定種子的小型黃金測試向量（如 `64x64` 約數十 KB）或重現命令，以及 Vivado Block Design 匯出的 `.tcl` 重建腳本
-- **已由 `.gitignore` 自動排除（不納入 Git）**：
-  - `build/`、`hls_work/`、`hls_proj*/` 等每次執行 HLS / `g++` 產生的暫存建置目錄
-  - `*.log`、`*.jou`、`.Xil/` 等 Vivado 執行紀錄
-  - 數 MB 以上的 `*.bit` 二進位檔（最終 Freeze 的穩定版 `.bit` + `.hwh` 可獨立放在 GitHub Release 或指定 `pynq/overlay/` 後以 `git add -f` 手動封存最後一版）
+- `feat(sw): ...` — Add or extend the Python software baseline or PYNQ driver
+- `feat(dse): ...` — Update `dse_model.py` equations or regenerate DSE charts
+- `feat(hls): ...` — Modify HLS pragmas, loop nests, or AXI-Stream interfaces
+- `exp(board): ...` — Record PYNQ-Z2 board measurements (latency, LUT/DSP/BRAM, power)
+- `docs(report): ...` — Update documentation, weekly check-in tables, or report figures
 
 ---
 
-## 5. 對應課程三週里程碑 (Tier B Progress Kit Checklist)
+## 4. Tracked vs. Ignored Files
+
+- **Track in Git (`git add`)**:
+  - Source files and scripts: `sw/*.py`, `dse/*.py`, `hls/*.h`, `hls/*.cpp`, `scripts/*.py`, `scripts/*.tcl`
+  - Lightweight reference tables and plots: `dse/results/*.csv`, `dse/results/*.md`, `dse/results/*.svg`, `dse/results/*.png`
+  - Fixed-seed small golden test vectors (e.g., `64x64`, a few tens of KB) and Vivado Block Design export `.tcl` scripts
+- **Automatically excluded by `.gitignore`**:
+  - Temporary build outputs: `build/`, `hls_work/`, `hls_proj*/`
+  - Vivado/HLS tool logs and scratch state: `*.log`, `*.jou`, `.Xil/`
+  - Large FPGA bitstreams (`*.bit`, `*.ltx`): archive the final frozen `.bit` + `.hwh` pair in a GitHub Release or force-add only the final release overlay under `pynq/` if needed.
+
+---
+
+## 5. Three-Week Milestone Checklist (Tier B Progress Kit)
 
 1. **Week 1 (Reproduce & Baseline)**
-   - 在本機與 PYNQ-Z2 ARM Cortex-A9 上執行 `python3 sw/gemm_baseline.py --size 64 --dtype int16`，記錄 A9 軟體基準時間 (ms) 與輸出黃金向量。
-   - 以 `python3 dse/dse_model.py` 選定欲重現之 Ma et al. (FPGA 2017) 趨勢圖（Loop Order vs. `#Psum`/DRAM access，以及 Unroll/Tiling vs. Latency/BRAM Pareto 圖）。
+   - Run `python3 sw/gemm_baseline.py --size 64 --dtype int16` on both your workstation and the PYNQ-Z2 ARM Cortex-A9 to record the A9 baseline latency (ms) and golden vectors.
+   - Use `python3 dse/dse_model.py` to select and reproduce target trends from Ma et al. (FPGA 2017): Loop Order vs. `#Psum`/DRAM traffic and Unroll/Tiling vs. Latency/BRAM Pareto frontier.
+   - Prove the AXI-Stream + AXI DMA data path (C/RTL co-sim and Python DMA loopback throughput in MB/s).
 2. **Week 2 (Build & Integrate @ 100 MHz)**
-   - 使用 `scripts/run_dse_batch.py` 驗證基準設計點與目標設計點 (`DP7_2DPE_4x4_TypeD`) 的 C-sim / C-synth / Co-sim。
-   - 接上 AXI-Stream wrapper 與 AXI DMA（確認 `TLAST` 在最後一筆輸出拉高、`.bit` 與 `.hwh` 成對一致），於 100 MHz 時脈下上板跑出與 `C_golden` 誤差為 0 的結果。
+   - Run C-sim, C-synth, and Co-sim on the baseline and target design points (e.g., `DP7_2DPE_4x4_TypeD`) via `scripts/run_dse_batch.py`.
+   - Integrate the AXI-Stream kernel with AXI DMA in Vivado (verify `TLAST` on the last output beat and matching `.bit` / `.hwh` files) and confirm 0-mismatch hardware execution on PYNQ-Z2 at 100 MHz.
 3. **Week 3 (Optimize & Evaluate: 6+ Board Points)**
-   - 對 `dse_model.py` 產出的 6~8 組代表性設計點 (`DP1`–`DP8`) 收集 HLS 合成與上板實測 Latency / BRAM / DSP / Power，與 `dse_model.py` 預測曲線疊圖比較並分析誤差來源（如 AXI DMA 啟動開銷、pipeline epilogue、BRAM bank quantization）。
+   - Collect HLS synthesis reports and on-board PYNQ-Z2 measurements (latency, LUT/DSP/BRAM, board power) across 6–8 representative points (`DP1`–`DP8`).
+   - Overlay measured results against `dse_model.py` predictions and analyze error sources (AXI DMA setup overhead, pipeline epilogue, BRAM bank quantization).

@@ -15,6 +15,7 @@ It includes:
 
 ```text
 gh-repo/
+├── LICENSE                                # MIT License
 ├── README.md                              # Project overview, quickstart commands, and board integration notes
 ├── .gitignore                             # Ignores scratch builds while tracking release overlays and reports
 ├── docs/

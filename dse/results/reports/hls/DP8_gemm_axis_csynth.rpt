@@ -1,0 +1,321 @@
+
+
+================================================================
+== Vitis HLS Report for 'gemm_axis'
+================================================================
+* Date:           Wed Dec  9 15:12:18 2026
+
+* Version:        2022.2 (Build 3670227 on Oct 13 2022)
+* Project:        proj_axis_DP8_2DPE_8x8_FullK
+* Solution:       solution1 (Vivado IP Flow Target)
+* Product family: zynq
+* Target device:  xc7z020-clg400-1
+
+
+================================================================
+== Performance Estimates
+================================================================
++ Timing: 
+    * Summary: 
+    +--------+----------+----------+------------+
+    |  Clock |  Target  | Estimated| Uncertainty|
+    +--------+----------+----------+------------+
+    |ap_clk  |  10.00 ns|  6.846 ns|     2.70 ns|
+    +--------+----------+----------+------------+
+
++ Latency: 
+    * Summary: 
+    +---------+---------+----------+----------+-------+-------+---------+
+    |  Latency (cycles) |  Latency (absolute) |    Interval   | Pipeline|
+    |   min   |   max   |    min   |    max   |  min  |  max  |   Type  |
+    +---------+---------+----------+----------+-------+-------+---------+
+    |    29764|    29764|  0.298 ms|  0.298 ms|  29765|  29765|       no|
+    +---------+---------+----------+----------+-------+-------+---------+
+
+    + Detail: 
+        * Instance: 
+        +-------------------------------------------------------------+--------------------------------------------------+---------+---------+-----------+-----------+------+------+---------+
+        |                                                             |                                                  |  Latency (cycles) |   Latency (absolute)  |   Interval  | Pipeline|
+        |                           Instance                          |                      Module                      |   min   |   max   |    min    |    max    |  min |  max |   Type  |
+        +-------------------------------------------------------------+--------------------------------------------------+---------+---------+-----------+-----------+------+------+---------+
+        |grp_gemm_axis_Pipeline_STREAM_IN_A_M_STREAM_IN_A_K_fu_210    |gemm_axis_Pipeline_STREAM_IN_A_M_STREAM_IN_A_K    |     4098|     4098|  40.980 us|  40.980 us|  4098|  4098|       no|
+        |grp_gemm_axis_Pipeline_STREAM_IN_B_K_STREAM_IN_B_N_fu_223    |gemm_axis_Pipeline_STREAM_IN_B_K_STREAM_IN_B_N    |     4098|     4098|  40.980 us|  40.980 us|  4098|  4098|       no|
+        |grp_gemm_axis_Pipeline_INIT_C_M_INIT_C_N_fu_236              |gemm_axis_Pipeline_INIT_C_M_INIT_C_N              |     1026|     1026|  10.260 us|  10.260 us|  1026|  1026|       no|
+        |grp_gemm_axis_Pipeline_LOAD_A_M_LOAD_A_K_fu_248              |gemm_axis_Pipeline_LOAD_A_M_LOAD_A_K              |     2051|     2051|  20.510 us|  20.510 us|  2051|  2051|       no|
+        |grp_gemm_axis_Pipeline_LOAD_B_K_LOAD_B_N_fu_262              |gemm_axis_Pipeline_LOAD_B_K_LOAD_B_N              |     2051|     2051|  20.510 us|  20.510 us|  2051|  2051|       no|
+        |grp_gemm_axis_Pipeline_STREAM_OUT_C_M_STREAM_OUT_C_N_fu_276  |gemm_axis_Pipeline_STREAM_OUT_C_M_STREAM_OUT_C_N  |     4099|     4099|  40.990 us|  40.990 us|  4099|  4099|       no|
+        |grp_compute_tile_fu_289                                      |compute_tile                                      |     1281|     1281|  12.810 us|  12.810 us|  1281|  1281|       no|
+        |grp_gemm_axis_Pipeline_STORE_C_M_STORE_C_N_fu_317            |gemm_axis_Pipeline_STORE_C_M_STORE_C_N            |     1027|     1027|  10.270 us|  10.270 us|  1027|  1027|       no|
+        +-------------------------------------------------------------+--------------------------------------------------+---------+---------+-----------+-----------+------+------+---------+
+
+        * Loop: 
+        +---------------------------+---------+---------+----------+-----------+-----------+------+----------+
+        |                           |  Latency (cycles) | Iteration|  Initiation Interval  | Trip |          |
+        |         Loop Name         |   min   |   max   |  Latency |  achieved |   target  | Count| Pipelined|
+        +---------------------------+---------+---------+----------+-----------+-----------+------+----------+
+        |- TILE_LOOP_M_TILE_LOOP_N  |    17460|    17460|      4365|          -|          -|     4|        no|
+        +---------------------------+---------+---------+----------+-----------+-----------+------+----------+
+
+
+
+================================================================
+== Utilization Estimates
+================================================================
+* Summary: 
++-----------------+---------+-----+--------+-------+-----+
+|       Name      | BRAM_18K| DSP |   FF   |  LUT  | URAM|
++-----------------+---------+-----+--------+-------+-----+
+|DSP              |        -|    -|       -|      -|    -|
+|Expression       |        -|    -|       0|     66|    -|
+|FIFO             |        -|    -|       -|      -|    -|
+|Instance         |        -|   64|    4956|   3886|    -|
+|Memory           |       48|    -|       0|      0|    0|
+|Multiplexer      |        -|    -|       -|   1497|    -|
+|Register         |        -|    -|      52|      -|    -|
++-----------------+---------+-----+--------+-------+-----+
+|Total            |       48|   64|    5008|   5449|    0|
++-----------------+---------+-----+--------+-------+-----+
+|Available        |      280|  220|  106400|  53200|    0|
++-----------------+---------+-----+--------+-------+-----+
+|Utilization (%)  |       17|   29|       4|     10|    0|
++-----------------+---------+-----+--------+-------+-----+
+
++ Detail: 
+    * Instance: 
+    +-------------------------------------------------------------+--------------------------------------------------+---------+----+------+------+-----+
+    |                           Instance                          |                      Module                      | BRAM_18K| DSP|  FF  |  LUT | URAM|
+    +-------------------------------------------------------------+--------------------------------------------------+---------+----+------+------+-----+
+    |grp_compute_tile_fu_289                                      |compute_tile                                      |        0|  64|  4570|  2620|    0|
+    |grp_gemm_axis_Pipeline_INIT_C_M_INIT_C_N_fu_236              |gemm_axis_Pipeline_INIT_C_M_INIT_C_N              |        0|   0|    25|   137|    0|
+    |grp_gemm_axis_Pipeline_LOAD_A_M_LOAD_A_K_fu_248              |gemm_axis_Pipeline_LOAD_A_M_LOAD_A_K              |        0|   0|    59|   191|    0|
+    |grp_gemm_axis_Pipeline_LOAD_B_K_LOAD_B_N_fu_262              |gemm_axis_Pipeline_LOAD_B_K_LOAD_B_N              |        0|   0|    53|   154|    0|
+    |grp_gemm_axis_Pipeline_STORE_C_M_STORE_C_N_fu_317            |gemm_axis_Pipeline_STORE_C_M_STORE_C_N            |        0|   0|    87|   218|    0|
+    |grp_gemm_axis_Pipeline_STREAM_IN_A_M_STREAM_IN_A_K_fu_210    |gemm_axis_Pipeline_STREAM_IN_A_M_STREAM_IN_A_K    |        0|   0|    58|   178|    0|
+    |grp_gemm_axis_Pipeline_STREAM_IN_B_K_STREAM_IN_B_N_fu_223    |gemm_axis_Pipeline_STREAM_IN_B_K_STREAM_IN_B_N    |        0|   0|    58|   178|    0|
+    |grp_gemm_axis_Pipeline_STREAM_OUT_C_M_STREAM_OUT_C_N_fu_276  |gemm_axis_Pipeline_STREAM_OUT_C_M_STREAM_OUT_C_N  |        0|   0|    46|   210|    0|
+    +-------------------------------------------------------------+--------------------------------------------------+---------+----+------+------+-----+
+    |Total                                                        |                                                  |        0|  64|  4956|  3886|    0|
+    +-------------------------------------------------------------+--------------------------------------------------+---------+----+------+------+-----+
+
+    * DSP: 
+    N/A
+
+    * Memory: 
+    +-------------+-----------------------+---------+---+----+-----+------+-----+------+-------------+
+    |    Memory   |         Module        | BRAM_18K| FF| LUT| URAM| Words| Bits| Banks| W*Bits*Banks|
+    +-------------+-----------------------+---------+---+----+-----+------+-----+------+-------------+
+    |buf_A_U      |buf_A_RAM_AUTO_1R1W    |        4|  0|   0|    0|  4096|   16|     1|        65536|
+    |buf_B_U      |buf_A_RAM_AUTO_1R1W    |        4|  0|   0|    0|  4096|   16|     1|        65536|
+    |buf_C_U      |buf_C_RAM_AUTO_1R1W    |        8|  0|   0|    0|  4096|   32|     1|       131072|
+    |local_A_U    |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_A_1_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_A_2_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_A_3_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_A_4_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_A_5_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_A_6_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_A_7_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_B_U    |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_B_1_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_B_2_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_B_3_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_B_4_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_B_5_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_B_6_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_B_7_U  |local_A_RAM_AUTO_1R1W  |        1|  0|   0|    0|   256|   16|     1|         4096|
+    |local_C_U    |local_C_RAM_AUTO_1R1W  |        2|  0|   0|    0|   128|   32|     1|         4096|
+    |local_C_1_U  |local_C_RAM_AUTO_1R1W  |        2|  0|   0|    0|   128|   32|     1|         4096|
+    |local_C_2_U  |local_C_RAM_AUTO_1R1W  |        2|  0|   0|    0|   128|   32|     1|         4096|
+    |local_C_3_U  |local_C_RAM_AUTO_1R1W  |        2|  0|   0|    0|   128|   32|     1|         4096|
+    |local_C_4_U  |local_C_RAM_AUTO_1R1W  |        2|  0|   0|    0|   128|   32|     1|         4096|
+    |local_C_5_U  |local_C_RAM_AUTO_1R1W  |        2|  0|   0|    0|   128|   32|     1|         4096|
+    |local_C_6_U  |local_C_RAM_AUTO_1R1W  |        2|  0|   0|    0|   128|   32|     1|         4096|
+    |local_C_7_U  |local_C_RAM_AUTO_1R1W  |        2|  0|   0|    0|   128|   32|     1|         4096|
+    +-------------+-----------------------+---------+---+----+-----+------+-----+------+-------------+
+    |Total        |                       |       48|  0|   0|    0| 17408|  576|    27|       360448|
+    +-------------+-----------------------+---------+---+----+-----+------+-----+------+-------------+
+
+    * FIFO: 
+    N/A
+
+    * Expression: 
+    +-------------------------------------------------------------------------------+----------+----+---+----+------------+------------+
+    |                                 Variable Name                                 | Operation| DSP| FF| LUT| Bitwidth P0| Bitwidth P1|
+    +-------------------------------------------------------------------------------+----------+----+---+----+------------+------------+
+    |add_ln376_1_fu_356_p2                                                          |         +|   0|  0|  11|           3|           1|
+    |add_ln376_fu_368_p2                                                            |         +|   0|  0|  14|           7|           6|
+    |add_ln378_fu_408_p2                                                            |         +|   0|  0|  14|           7|           6|
+    |grp_gemm_axis_Pipeline_STREAM_OUT_C_M_STREAM_OUT_C_N_fu_276_m_axis_out_TREADY  |       and|   0|  0|   2|           1|           1|
+    |icmp_ln376_fu_350_p2                                                           |      icmp|   0|  0|   9|           3|           4|
+    |ap_block_state9_on_subcall_done                                                |        or|   0|  0|   2|           1|           1|
+    |select_ln9_1_fu_390_p3                                                         |    select|   0|  0|   7|           1|           7|
+    |select_ln9_fu_382_p3                                                           |    select|   0|  0|   7|           1|           1|
+    +-------------------------------------------------------------------------------+----------+----+---+----+------------+------------+
+    |Total                                                                          |          |   0|  0|  66|          24|          27|
+    +-------------------------------------------------------------------------------+----------+----+---+----+------------+------------+
+
+    * Multiplexer: 
+    +-------------------------------+----+-----------+-----+-----------+
+    |              Name             | LUT| Input Size| Bits| Total Bits|
+    +-------------------------------+----+-----------+-----+-----------+
+    |ap_NS_fsm                      |  65|         16|    1|         16|
+    |buf_A_address0                 |  14|          3|   12|         36|
+    |buf_A_ce0                      |  14|          3|    1|          3|
+    |buf_A_we0                      |   9|          2|    1|          2|
+    |buf_B_address0                 |  14|          3|   12|         36|
+    |buf_B_ce0                      |  14|          3|    1|          3|
+    |buf_B_we0                      |   9|          2|    1|          2|
+    |buf_C_address0                 |  14|          3|   12|         36|
+    |buf_C_ce0                      |  14|          3|    1|          3|
+    |buf_C_we0                      |   9|          2|    1|          2|
+    |indvar_flatten47_fu_98         |   9|          2|    3|          6|
+    |local_A_1_address0             |  14|          3|    8|         24|
+    |local_A_1_ce0                  |  14|          3|    1|          3|
+    |local_A_1_we0                  |   9|          2|    1|          2|
+    |local_A_2_address0             |  14|          3|    8|         24|
+    |local_A_2_ce0                  |  14|          3|    1|          3|
+    |local_A_2_we0                  |   9|          2|    1|          2|
+    |local_A_3_address0             |  14|          3|    8|         24|
+    |local_A_3_ce0                  |  14|          3|    1|          3|
+    |local_A_3_we0                  |   9|          2|    1|          2|
+    |local_A_4_address0             |  14|          3|    8|         24|
+    |local_A_4_ce0                  |  14|          3|    1|          3|
+    |local_A_4_we0                  |   9|          2|    1|          2|
+    |local_A_5_address0             |  14|          3|    8|         24|
+    |local_A_5_ce0                  |  14|          3|    1|          3|
+    |local_A_5_we0                  |   9|          2|    1|          2|
+    |local_A_6_address0             |  14|          3|    8|         24|
+    |local_A_6_ce0                  |  14|          3|    1|          3|
+    |local_A_6_we0                  |   9|          2|    1|          2|
+    |local_A_7_address0             |  14|          3|    8|         24|
+    |local_A_7_ce0                  |  14|          3|    1|          3|
+    |local_A_7_we0                  |   9|          2|    1|          2|
+    |local_A_address0               |  14|          3|    8|         24|
+    |local_A_ce0                    |  14|          3|    1|          3|
+    |local_A_we0                    |   9|          2|    1|          2|
+    |local_B_1_address0             |  14|          3|    8|         24|
+    |local_B_1_ce0                  |  14|          3|    1|          3|
+    |local_B_1_we0                  |   9|          2|    1|          2|
+    |local_B_2_address0             |  14|          3|    8|         24|
+    |local_B_2_ce0                  |  14|          3|    1|          3|
+    |local_B_2_we0                  |   9|          2|    1|          2|
+    |local_B_3_address0             |  14|          3|    8|         24|
+    |local_B_3_ce0                  |  14|          3|    1|          3|
+    |local_B_3_we0                  |   9|          2|    1|          2|
+    |local_B_4_address0             |  14|          3|    8|         24|
+    |local_B_4_ce0                  |  14|          3|    1|          3|
+    |local_B_4_we0                  |   9|          2|    1|          2|
+    |local_B_5_address0             |  14|          3|    8|         24|
+    |local_B_5_ce0                  |  14|          3|    1|          3|
+    |local_B_5_we0                  |   9|          2|    1|          2|
+    |local_B_6_address0             |  14|          3|    8|         24|
+    |local_B_6_ce0                  |  14|          3|    1|          3|
+    |local_B_6_we0                  |   9|          2|    1|          2|
+    |local_B_7_address0             |  14|          3|    8|         24|
+    |local_B_7_ce0                  |  14|          3|    1|          3|
+    |local_B_7_we0                  |   9|          2|    1|          2|
+    |local_B_address0               |  14|          3|    8|         24|
+    |local_B_ce0                    |  14|          3|    1|          3|
+    |local_B_we0                    |   9|          2|    1|          2|
+    |local_C_1_address0             |  20|          4|    7|         28|
+    |local_C_1_ce0                  |  20|          4|    1|          4|
+    |local_C_1_ce1                  |   9|          2|    1|          2|
+    |local_C_1_d0                   |  14|          3|   32|         96|
+    |local_C_1_we0                  |  14|          3|    1|          3|
+    |local_C_1_we1                  |   9|          2|    1|          2|
+    |local_C_2_address0             |  20|          4|    7|         28|
+    |local_C_2_ce0                  |  20|          4|    1|          4|
+    |local_C_2_ce1                  |   9|          2|    1|          2|
+    |local_C_2_d0                   |  14|          3|   32|         96|
+    |local_C_2_we0                  |  14|          3|    1|          3|
+    |local_C_2_we1                  |   9|          2|    1|          2|
+    |local_C_3_address0             |  20|          4|    7|         28|
+    |local_C_3_ce0                  |  20|          4|    1|          4|
+    |local_C_3_ce1                  |   9|          2|    1|          2|
+    |local_C_3_d0                   |  14|          3|   32|         96|
+    |local_C_3_we0                  |  14|          3|    1|          3|
+    |local_C_3_we1                  |   9|          2|    1|          2|
+    |local_C_4_address0             |  20|          4|    7|         28|
+    |local_C_4_ce0                  |  20|          4|    1|          4|
+    |local_C_4_ce1                  |   9|          2|    1|          2|
+    |local_C_4_d0                   |  14|          3|   32|         96|
+    |local_C_4_we0                  |  14|          3|    1|          3|
+    |local_C_4_we1                  |   9|          2|    1|          2|
+    |local_C_5_address0             |  20|          4|    7|         28|
+    |local_C_5_ce0                  |  20|          4|    1|          4|
+    |local_C_5_ce1                  |   9|          2|    1|          2|
+    |local_C_5_d0                   |  14|          3|   32|         96|
+    |local_C_5_we0                  |  14|          3|    1|          3|
+    |local_C_5_we1                  |   9|          2|    1|          2|
+    |local_C_6_address0             |  20|          4|    7|         28|
+    |local_C_6_ce0                  |  20|          4|    1|          4|
+    |local_C_6_ce1                  |   9|          2|    1|          2|
+    |local_C_6_d0                   |  14|          3|   32|         96|
+    |local_C_6_we0                  |  14|          3|    1|          3|
+    |local_C_6_we1                  |   9|          2|    1|          2|
+    |local_C_7_address0             |  20|          4|    7|         28|
+    |local_C_7_ce0                  |  20|          4|    1|          4|
+    |local_C_7_ce1                  |   9|          2|    1|          2|
+    |local_C_7_d0                   |  14|          3|   32|         96|
+    |local_C_7_we0                  |  14|          3|    1|          3|
+    |local_C_7_we1                  |   9|          2|    1|          2|
+    |local_C_address0               |  20|          4|    7|         28|
+    |local_C_ce0                    |  20|          4|    1|          4|
+    |local_C_ce1                    |   9|          2|    1|          2|
+    |local_C_d0                     |  14|          3|   32|         96|
+    |local_C_we0                    |  14|          3|    1|          3|
+    |local_C_we1                    |   9|          2|    1|          2|
+    |s_axis_in_TREADY_int_regslice  |  14|          3|    1|          3|
+    |tm_fu_94                       |   9|          2|    7|         14|
+    |tn_fu_90                       |   9|          2|    7|         14|
+    +-------------------------------+----+-----------+-----+-----------+
+    |Total                          |1497|        321|  565|       1720|
+    +-------------------------------+----+-----------+-----+-----------+
+
+    * Register: 
+    +--------------------------------------------------------------------------+----+----+-----+-----------+
+    |                                   Name                                   | FF | LUT| Bits| Const Bits|
+    +--------------------------------------------------------------------------+----+----+-----+-----------+
+    |ap_CS_fsm                                                                 |  15|   0|   15|          0|
+    |grp_compute_tile_fu_289_ap_start_reg                                      |   1|   0|    1|          0|
+    |grp_gemm_axis_Pipeline_INIT_C_M_INIT_C_N_fu_236_ap_start_reg              |   1|   0|    1|          0|
+    |grp_gemm_axis_Pipeline_LOAD_A_M_LOAD_A_K_fu_248_ap_start_reg              |   1|   0|    1|          0|
+    |grp_gemm_axis_Pipeline_LOAD_B_K_LOAD_B_N_fu_262_ap_start_reg              |   1|   0|    1|          0|
+    |grp_gemm_axis_Pipeline_STORE_C_M_STORE_C_N_fu_317_ap_start_reg            |   1|   0|    1|          0|
+    |grp_gemm_axis_Pipeline_STREAM_IN_A_M_STREAM_IN_A_K_fu_210_ap_start_reg    |   1|   0|    1|          0|
+    |grp_gemm_axis_Pipeline_STREAM_IN_B_K_STREAM_IN_B_N_fu_223_ap_start_reg    |   1|   0|    1|          0|
+    |grp_gemm_axis_Pipeline_STREAM_OUT_C_M_STREAM_OUT_C_N_fu_276_ap_start_reg  |   1|   0|    1|          0|
+    |indvar_flatten47_fu_98                                                    |   3|   0|    3|          0|
+    |tm_fu_94                                                                  |   7|   0|    7|          0|
+    |tn_fu_90                                                                  |   7|   0|    7|          0|
+    |trunc_ln28_reg_459                                                        |   6|   0|    6|          0|
+    |trunc_ln9_reg_453                                                         |   6|   0|    6|          0|
+    +--------------------------------------------------------------------------+----+----+-----+-----------+
+    |Total                                                                     |  52|   0|   52|          0|
+    +--------------------------------------------------------------------------+----+----+-----+-----------+
+
+
+
+================================================================
+== Interface
+================================================================
+* Summary: 
++-------------------+-----+-----+--------------+---------------------+--------------+
+|     RTL Ports     | Dir | Bits|   Protocol   |    Source Object    |    C Type    |
++-------------------+-----+-----+--------------+---------------------+--------------+
+|ap_clk             |   in|    1|  ap_ctrl_none|            gemm_axis|  return value|
+|ap_rst_n           |   in|    1|  ap_ctrl_none|            gemm_axis|  return value|
+|s_axis_in_TDATA    |   in|   32|          axis|   s_axis_in_V_data_V|       pointer|
+|s_axis_in_TVALID   |   in|    1|          axis|   s_axis_in_V_last_V|       pointer|
+|s_axis_in_TREADY   |  out|    1|          axis|   s_axis_in_V_last_V|       pointer|
+|s_axis_in_TLAST    |   in|    1|          axis|   s_axis_in_V_last_V|       pointer|
+|s_axis_in_TKEEP    |   in|    4|          axis|   s_axis_in_V_keep_V|       pointer|
+|s_axis_in_TSTRB    |   in|    4|          axis|   s_axis_in_V_strb_V|       pointer|
+|m_axis_out_TDATA   |  out|   32|          axis|  m_axis_out_V_data_V|       pointer|
+|m_axis_out_TVALID  |  out|    1|          axis|  m_axis_out_V_last_V|       pointer|
+|m_axis_out_TREADY  |   in|    1|          axis|  m_axis_out_V_last_V|       pointer|
+|m_axis_out_TLAST   |  out|    1|          axis|  m_axis_out_V_last_V|       pointer|
+|m_axis_out_TKEEP   |  out|    4|          axis|  m_axis_out_V_keep_V|       pointer|
+|m_axis_out_TSTRB   |  out|    4|          axis|  m_axis_out_V_strb_V|       pointer|
++-------------------+-----+-----+--------------+---------------------+--------------+
+

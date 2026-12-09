@@ -21,12 +21,15 @@ set script_dir   [file dirname [file normalize [info script]]]
 set repo_root    [file normalize "$script_dir/.."]
 
 set proj_name    [get_env_or_default "HLS_PROJ_NAME"  "hls_gemm_proj"]
-set work_dir     [get_env_or_default "HLS_WORK_DIR"   "$repo_root/hls_work"]
+set work_dir     [file normalize [get_env_or_default "HLS_WORK_DIR" "$repo_root/hls_work"]]
 set fpga_part    [get_env_or_default "HLS_PART"       "xc7z020clg400-1"]
 set clk_period   [get_env_or_default "HLS_CLK_PERIOD" "10.0"]
 set top_func     [get_env_or_default "HLS_TOP"        "gemm_accel"]
 set extra_cflags [get_env_or_default "HLS_CFLAGS"     ""]
 set vector_dir   [get_env_or_default "HLS_VECTOR_DIR" ""]
+if {$vector_dir ne ""} {
+    set vector_dir [file normalize $vector_dir]
+}
 
 set run_csim     [get_env_or_default "HLS_RUN_CSIM"   "1"]
 set run_csynth   [get_env_or_default "HLS_RUN_CSYNTH" "1"]
@@ -53,11 +56,14 @@ add_files -tb "$repo_root/hls/gemm_tb.cpp" -cflags $all_cflags
 open_solution -reset "solution1"
 set_part $fpga_part
 create_clock -period $clk_period -name default
+# Disable Vitis HLS automatic throughput-driven array partitioning so DSE PART_MODE=none
+# faithfully exhibits dual-port BRAM contention (wrapped in catch for Vivado HLS compatibility).
+catch { config_array_partition -throughput_driven off }
 
 if {$run_csim eq "1"} {
     puts " \[HLS\] Running C Simulation (csim_design)..."
     if {$vector_dir ne ""} {
-        csim_design -clean -argv "$vector_dir"
+        csim_design -clean -argv [list $vector_dir]
     } else {
         csim_design -clean
     }
@@ -71,7 +77,7 @@ if {$run_csynth eq "1"} {
 if {$run_cosim eq "1"} {
     puts " \[HLS\] Running C/RTL Co-Simulation (cosim_design)..."
     if {$vector_dir ne ""} {
-        cosim_design -trace_level port -argv "$vector_dir"
+        cosim_design -trace_level port -argv [list $vector_dir]
     } else {
         cosim_design -trace_level port
     }

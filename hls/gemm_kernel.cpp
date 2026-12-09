@@ -316,7 +316,15 @@ void gemm_accel(
     // ------------------------------------------------------------------------
     // Compile-Time Array Partitioning Pragmas
     // ------------------------------------------------------------------------
-#if (PART_MODE == PART_CYCLIC) && (PART_FACTOR > 1)
+#if (PART_MODE == PART_NONE)
+    #ifdef __VITIS_HLS__
+    // Bind unpartitioned tile buffers to standard dual-port BRAM (ram_2p) so Vitis HLS
+    // does not silently replicate arrays into multi-copy RAM_1WNR banks.
+    DO_PRAGMA(HLS BIND_STORAGE variable=local_A type=ram_2p impl=bram)
+    DO_PRAGMA(HLS BIND_STORAGE variable=local_B type=ram_2p impl=bram)
+    DO_PRAGMA(HLS BIND_STORAGE variable=local_C type=ram_2p impl=bram)
+    #endif
+#elif (PART_MODE == PART_CYCLIC) && (PART_FACTOR > 1)
     #if (UNROLL_M > 1)
     DO_PRAGMA(HLS ARRAY_PARTITION variable=local_A cyclic factor=PART_FACTOR dim=1)
     #endif

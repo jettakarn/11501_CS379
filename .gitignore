@@ -24,9 +24,11 @@ vivado_proj*/
 .settings/
 solution*/
 
-# Large FPGA bitstreams (keep .tcl / .py scripts in git instead; archive final release bitstream separately)
+# Ignore scratch FPGA bitstreams, but track exported PYNQ-Z2 release overlays
 *.bit
 *.ltx
+!pynq/overlays/*.bit
+!pynq/overlays/*.hwh
 
 # OS / Editor files
 .DS_Store

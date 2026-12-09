@@ -1,0 +1,9 @@
+name,mode,status,loop_order,tiling,unroll,partition,pred_ii,pred_compute_cycles,pred_total_cycles_seq,pred_latency_ms,pred_psum,pred_bram18k,pred_dsp48,hls_ii,hls_lat_min_cycles,hls_lat_max_cycles,hls_est_clk_ns,hls_bram18k,hls_dsp48,hls_ff,hls_lut,cosim_status,cosim_lat_min_cycles,cosim_lat_max_cycles
+DP1_Base_MNK_Full,hls_axis,PASS,MNK,64x64x64,1x1x1,none,1,266243,274447,2.7445,1,16,1,1,323610,323610,6.508,32,1,692,1904,,,
+DP2_OuterK_KMN_T16,hls_axis,PASS,KMN,16x16x16,1x1x1,none,1,262336,302016,3.0202,4096,3,1,1,312626,312626,7.206,19,1,611,2251,,,
+DP3_MidK_MKN_T16,hls_axis,PASS,MKN,16x16x16,1x1x1,none,1,262336,302016,3.0202,1024,3,1,1,312626,312626,7.206,19,1,611,2239,,,
+DP4_Tiled_MNK_T16,hls_axis,PASS,MNK,16x16x16,1x1x1,none,1,278720,299968,2.9997,256,3,1,1,463394,463394,6.508,19,1,705,2098,,,
+DP5_UnrollN4_NoPart,hls_axis,PASS,MNK,16x16x16,1x4x1,none,2,139456,160704,1.607,256,3,4,2,229922,229922,6.508,20,4,830,2181,,,
+DP6_UnrollN4_Part4,hls_axis,PASS,MNK,16x16x16,1x4x1,cyclic(4),1,69824,91072,0.9107,256,9,4,1,143906,143906,6.811,25,4,861,2373,,,
+DP7_2DPE_4x4_TypeD,hls_axis,PASS,MNK,32x32x32,4x4x1,cyclic(4),1,17432,29816,0.2982,1024,12,16,1,51318,51318,6.846,32,16,1740,3124,,,
+DP8_2DPE_8x8_FullK,hls_axis,PASS,MNK,32x32x64,8x8x1,cyclic(8),1,4364,14652,0.1465,64,24,64,1,29764,29764,6.846,48,64,5008,5449,,,

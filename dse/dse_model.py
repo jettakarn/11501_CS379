@@ -611,9 +611,14 @@ class DualCanvas:
 
     def _get_font(self, size: int, bold: bool = False):
         from PIL import ImageFont
-        fpath = self._font_bold_path if bold and Path(self._font_bold_path).exists() else self._font_path
-        if Path(fpath).exists():
-            return ImageFont.truetype(fpath, size * self._scale)
+        candidates = (
+            [self._font_bold_path, "C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/segoeuib.ttf"]
+            if bold
+            else [self._font_path, "C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/segoeui.ttf"]
+        )
+        for fpath in candidates:
+            if Path(fpath).exists():
+                return ImageFont.truetype(fpath, size * self._scale)
         return ImageFont.load_default()
 
     @staticmethod

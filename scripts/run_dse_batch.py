@@ -162,7 +162,7 @@ def run_gcc_point(cfg: DesignConfig, vec_dir: Path, build_dir: Path, verbose: bo
 
 
 def parse_csynth_xml(xml_path: Path) -> Dict[str, str]:
-    """Extract Latency (cycles) and Resource Utilization from Vitis/Vivado HLS csynth.xml."""
+    """Extract Latency (cycles), compute Pipeline II, and Resource Utilization from HLS csynth.xml."""
     if not xml_path.exists():
         return {}
     tree = ET.parse(xml_path)
@@ -176,7 +176,27 @@ def parse_csynth_xml(xml_path: Path) -> Dict[str, str]:
     if dsp_val == "N/A":
         dsp_val = find_text("./AreaEstimates/Resources/DSP48E", "N/A")
 
+    # Extract achieved compute-loop PipelineII from sub-module *_Pipeline_*INTRA*_csynth.xml (Vitis HLS 2022+)
+    # or from top-level SummaryOfLoopLatency (Vivado HLS)
+    achieved_ii = "N/A"
+    rpt_dir = xml_path.parent
+    intra_xmls = sorted(rpt_dir.glob("*Pipeline*INTRA*_csynth.xml"))
+    for ix in intra_xmls:
+        try:
+            itree = ET.parse(ix)
+            ii_elem = itree.getroot().find(".//PipelineII")
+            if ii_elem is not None and ii_elem.text:
+                achieved_ii = ii_elem.text.strip()
+                break
+        except ET.ParseError:
+            pass
+    if achieved_ii == "N/A":
+        ii_elem = root.find(".//PipelineII")
+        if ii_elem is not None and ii_elem.text:
+            achieved_ii = ii_elem.text.strip()
+
     return {
+        "hls_ii": achieved_ii,
         "hls_lat_min_cycles": find_text("./PerformanceEstimates/SummaryOfOverallLatency/Best-caseLatency"),
         "hls_lat_max_cycles": find_text("./PerformanceEstimates/SummaryOfOverallLatency/Worst-caseLatency"),
         "hls_est_clk_ns": find_text("./PerformanceEstimates/SummaryOfTimingAnalysis/EstimatedClockPeriod"),
@@ -185,6 +205,23 @@ def parse_csynth_xml(xml_path: Path) -> Dict[str, str]:
         "hls_ff": find_text("./AreaEstimates/Resources/FF"),
         "hls_lut": find_text("./AreaEstimates/Resources/LUT"),
     }
+
+
+def parse_cosim_rpt(rpt_path: Path) -> Dict[str, str]:
+    """Extract RTL Co-Simulation status and cycle latency from *_cosim.rpt."""
+    if not rpt_path.exists():
+        return {}
+    result: Dict[str, str] = {}
+    for line in rpt_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        s = line.strip()
+        if s.startswith("|") and ("Verilog" in s or "VHDL" in s):
+            cols = [c.strip() for c in s.strip("|").split("|")]
+            if len(cols) >= 5 and cols[0] in ("Verilog", "VHDL") and cols[1] != "NA":
+                result["cosim_status"] = cols[1]
+                result["cosim_lat_min_cycles"] = cols[2]
+                result["cosim_lat_max_cycles"] = cols[4]
+                break
+    return result
 
 
 def run_hls_point(
@@ -197,23 +234,23 @@ def run_hls_point(
     clk_ns: float,
     use_axis: bool,
 ) -> Tuple[bool, str, Dict[str, str]]:
-    """Invoke Vitis/Vivado HLS via scripts/run_hls.tcl and parse synthesis report."""
-    proj_name = f"proj_{cfg.name}"
+    """Invoke Vitis/Vivado HLS via scripts/run_hls.tcl and parse synthesis/cosim reports."""
+    proj_name = f"proj_axis_{cfg.name}" if use_axis else f"proj_{cfg.name}"
     top_func = "gemm_axis" if use_axis else "gemm_accel"
     cflags_str = " ".join(config_to_cflags(cfg, use_axis=use_axis))
 
     env = os.environ.copy()
     env.update({
         "HLS_PROJ_NAME": proj_name,
-        "HLS_WORK_DIR": str(work_dir),
+        "HLS_WORK_DIR": work_dir.as_posix(),
         "HLS_PART": fpga_part,
         "HLS_CLK_PERIOD": f"{clk_ns:.2f}",
         "HLS_TOP": top_func,
         "HLS_CFLAGS": cflags_str,
-        "HLS_VECTOR_DIR": str(vec_dir),
-        "HLS_RUN_CSIM": "1" if ("csim" in steps and not use_axis) else "0",
+        "HLS_VECTOR_DIR": vec_dir.as_posix(),
+        "HLS_RUN_CSIM": "1" if "csim" in steps else "0",
         "HLS_RUN_CSYNTH": "1" if "csynth" in steps else "0",
-        "HLS_RUN_COSIM": "1" if ("cosim" in steps and not use_axis) else "0",
+        "HLS_RUN_COSIM": "1" if "cosim" in steps else "0",
         "HLS_EXPORT_IP": "1" if "export" in steps else "0",
     })
 
@@ -221,7 +258,7 @@ def run_hls_point(
     log_path = work_dir / f"{proj_name}.run.log"
     with open(log_path, "w", encoding="utf-8") as log_f:
         proc = subprocess.run(
-            [hls_bin, "-f", str(REPO_ROOT / "scripts" / "run_hls.tcl")],
+            [hls_bin, "-f", (REPO_ROOT / "scripts" / "run_hls.tcl").as_posix()],
             env=env,
             stdout=log_f,
             stderr=subprocess.STDOUT,
@@ -232,7 +269,10 @@ def run_hls_point(
         return False, f"HLS failed (see {log_path})", {}
 
     xml_path = work_dir / proj_name / "solution1" / "syn" / "report" / f"{top_func}_csynth.xml"
-    metrics = parse_csynth_xml(xml_path) if "csynth" in steps else {}
+    metrics = parse_csynth_xml(xml_path) if ("csynth" in steps or xml_path.exists()) else {}
+    if "cosim" in steps:
+        cosim_rpt = work_dir / proj_name / "solution1" / "sim" / "report" / f"{top_func}_cosim.rpt"
+        metrics.update(parse_cosim_rpt(cosim_rpt))
     return True, "PASS (HLS Completed)", metrics
 
 
@@ -283,6 +323,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--part", type=str, default="xc7z020clg400-1", help="Target FPGA part (default: PYNQ-Z2 xc7z020clg400-1)")
     parser.add_argument("--clock-mhz", type=float, default=100.0, help="Target clock in MHz (default: 100.0)")
     parser.add_argument("--axis", action="store_true", help="Synthesize gemm_axis AXI-Stream wrapper in HLS mode")
+    parser.add_argument("--out-csv", type=str, default=None, help="Optional custom output CSV path")
     parser.add_argument("--verbose", action="store_true", help="Print full C testbench stdout for each point")
     return parser.parse_args()
 
@@ -399,15 +440,20 @@ def main() -> int:
         else:
             extra = ""
             if hls_metrics:
+                cosim_str = (
+                    f", CoSim={hls_metrics.get('cosim_status')}({hls_metrics.get('cosim_lat_min_cycles')} cyc)"
+                    if hls_metrics.get("cosim_status")
+                    else ""
+                )
                 extra = (
-                    f" | HLS Lat={hls_metrics.get('hls_lat_min_cycles')} cyc, "
-                    f"BRAM18K={hls_metrics.get('hls_bram18k')}, DSP={hls_metrics.get('hls_dsp48')}"
+                    f" | HLS II={hls_metrics.get('hls_ii')}, Lat={hls_metrics.get('hls_lat_min_cycles')} cyc, "
+                    f"BRAM18K={hls_metrics.get('hls_bram18k')}, DSP={hls_metrics.get('hls_dsp48')}{cosim_str}"
                 )
             print(f"{msg} | PredLat={pred.pred_latency_seq_ms:.4f} ms, PredBRAM={pred.bram18k_est}{extra}")
 
         row = {
             "name": cfg.name,
-            "mode": mode,
+            "mode": f"{mode}_axis" if (mode == "hls" and args.axis) else mode,
             "status": "PASS" if ok else "FAIL",
             "loop_order": cfg.loop_order,
             "tiling": pred.tiling,
@@ -420,6 +466,7 @@ def main() -> int:
             "pred_psum": pred.psum_count,
             "pred_bram18k": pred.bram18k_est,
             "pred_dsp48": pred.dsp48_est,
+            "hls_ii": hls_metrics.get("hls_ii", ""),
             "hls_lat_min_cycles": hls_metrics.get("hls_lat_min_cycles", ""),
             "hls_lat_max_cycles": hls_metrics.get("hls_lat_max_cycles", ""),
             "hls_est_clk_ns": hls_metrics.get("hls_est_clk_ns", ""),
@@ -427,10 +474,20 @@ def main() -> int:
             "hls_dsp48": hls_metrics.get("hls_dsp48", ""),
             "hls_ff": hls_metrics.get("hls_ff", ""),
             "hls_lut": hls_metrics.get("hls_lut", ""),
+            "cosim_status": hls_metrics.get("cosim_status", ""),
+            "cosim_lat_min_cycles": hls_metrics.get("cosim_lat_min_cycles", ""),
+            "cosim_lat_max_cycles": hls_metrics.get("cosim_lat_max_cycles", ""),
         }
         summary_rows.append(row)
 
-    out_csv = REPO_ROOT / "dse" / "results" / "batch_run_summary.csv"
+    if args.out_csv:
+        out_csv = Path(args.out_csv)
+    elif mode == "hls" and args.axis:
+        out_csv = REPO_ROOT / "dse" / "results" / "batch_run_axis_summary.csv"
+    elif mode == "hls":
+        out_csv = REPO_ROOT / "dse" / "results" / "batch_run_summary.csv"
+    else:
+        out_csv = REPO_ROOT / "dse" / "results" / "batch_run_gcc_summary.csv"
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     if summary_rows:
         with open(out_csv, "w", newline="", encoding="utf-8") as f:

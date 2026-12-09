@@ -209,7 +209,50 @@ int main(int argc, char **argv) {
     }
 
     auto t0 = std::chrono::high_resolution_clock::now();
+    int tlast_errors = 0;
+#if USE_AXIS_INTERFACE == 1
+    hls::stream<axis_pkt_t> s_axis_in("s_axis_in");
+    hls::stream<axis_pkt_t> m_axis_out("m_axis_out");
+
+    for (int i = 0; i < MAT_M; ++i) {
+        for (int k = 0; k < MAT_K; ++k) {
+            axis_pkt_t pkt;
+            pkt.data = static_cast<uint32_t>(static_cast<int32_t>(A[i][k]));
+            pkt.keep = 0xF;
+            pkt.strb = 0xF;
+            pkt.last = 0;
+            s_axis_in.write(pkt);
+        }
+    }
+    for (int k = 0; k < MAT_K; ++k) {
+        for (int j = 0; j < MAT_N; ++j) {
+            axis_pkt_t pkt;
+            pkt.data = static_cast<uint32_t>(static_cast<int32_t>(B[k][j]));
+            pkt.keep = 0xF;
+            pkt.strb = 0xF;
+            pkt.last = ((k == MAT_K - 1) && (j == MAT_N - 1)) ? 1 : 0;
+            s_axis_in.write(pkt);
+        }
+    }
+
+    gemm_axis(s_axis_in, m_axis_out);
+
+    for (int i = 0; i < MAT_M; ++i) {
+        for (int j = 0; j < MAT_N; ++j) {
+            axis_pkt_t pkt = m_axis_out.read();
+            C_hw[i][j] = static_cast<acc_t>(static_cast<int32_t>(static_cast<uint32_t>(pkt.data)));
+            int exp_last = ((i == MAT_M - 1) && (j == MAT_N - 1)) ? 1 : 0;
+            if (static_cast<int>(pkt.last) != exp_last) {
+                ++tlast_errors;
+            }
+        }
+    }
+    if (!m_axis_out.empty()) {
+        ++tlast_errors;
+    }
+#else
     gemm_accel(A, B, C_hw);
+#endif
     auto t1 = std::chrono::high_resolution_clock::now();
     double host_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
 
@@ -258,8 +301,11 @@ int main(int argc, char **argv) {
                                 : "Internal Deterministic Generator (seed=42)");
     std::printf("------------------------------------------------------------------------\n");
 
-    if (mismatches == 0) {
+    if (mismatches == 0 && tlast_errors == 0) {
         std::printf("  Verification Status      : [PASS] 0 mismatches out of %d elements\n", MAT_M * MAT_N);
+#if USE_AXIS_INTERFACE == 1
+        std::printf("  AXI-Stream TLAST Check   : [PASS] TLAST=1 only on final beat (%d)\n", MAT_M * MAT_N - 1);
+#endif
         std::printf("  Checksum (HW == Golden)  : %lld\n", checksum_hw);
         std::printf("  C_hw[0..3][0..3] sample  : [%lld, %lld, %lld, %lld]\n",
                     static_cast<long long>(C_hw[0][0]),
@@ -267,16 +313,18 @@ int main(int argc, char **argv) {
                     static_cast<long long>(C_hw[0][2]),
                     static_cast<long long>(C_hw[0][3]));
     } else {
-        std::printf("  Verification Status      : [FAIL] %d / %d mismatches (max_abs_err=%lld)\n",
-                    mismatches, MAT_M * MAT_N, max_abs_err);
-        std::printf("  First Mismatch at (%d,%d) : HW=%lld vs Golden=%lld\n",
-                    first_err_i, first_err_j,
-                    static_cast<long long>(C_hw[first_err_i][first_err_j]),
-                    C_ref[first_err_i][first_err_j]);
+        std::printf("  Verification Status      : [FAIL] %d / %d mismatches (max_abs_err=%lld, tlast_errors=%d)\n",
+                    mismatches, MAT_M * MAT_N, max_abs_err, tlast_errors);
+        if (mismatches > 0) {
+            std::printf("  First Mismatch at (%d,%d) : HW=%lld vs Golden=%lld\n",
+                        first_err_i, first_err_j,
+                        static_cast<long long>(C_hw[first_err_i][first_err_j]),
+                        C_ref[first_err_i][first_err_j]);
+        }
     }
 
     print_analytical_cycle_stats(host_ms);
     std::printf("========================================================================\n");
 
-    return (mismatches == 0) ? 0 : 1;
+    return (mismatches == 0 && tlast_errors == 0) ? 0 : 1;
 }

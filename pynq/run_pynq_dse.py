@@ -132,15 +132,19 @@ def benchmark_single_overlay(
     warmup: int,
     dma_name: Optional[str],
     a9_numpy_ms: float,
+    target_clk_mhz: float = 100.0,
 ) -> Dict:
-    """Download bitstream, run DMA transfers, verify 0 mismatches, and return latency/GOPS metrics."""
-    from pynq import Overlay, allocate
+    """Download bitstream, set FCLK0 clock, run DMA transfers, verify 0 mismatches, and return metrics."""
+    from pynq import Clocks, Overlay, allocate
 
     M, K = A.shape
     _, N = B.shape
     total_ops = 2.0 * M * N * K
 
     ol = Overlay(str(bit_path), download=True)
+    if target_clk_mhz > 0:
+        Clocks.fclk0_mhz = float(target_clk_mhz)
+    actual_clk_mhz = round(float(Clocks.fclk0_mhz), 2)
     dma = resolve_dma_handle(ol, dma_name)
 
     in_words = M * K + K * N
@@ -182,6 +186,36 @@ def benchmark_single_overlay(
             t1 = time.perf_counter()
             timings_ms.append((t1 - t0) * 1e3)
 
+        # Also measure direct AXI-DMA register-level MMIO latency (PG021 offsets:
+        # MM2S_DMASR=0x04, MM2S_SA=0x18, MM2S_LENGTH=0x28, S2MM_DMASR=0x34, S2MM_DA=0x48, S2MM_LENGTH=0x58)
+        # to isolate true hardware DMA+PL latency from Python pynq.lib.dma wrapper overhead.
+        mmio_arr = dma.mmio.array
+        in_addr = int(in_buf.device_address)
+        out_addr = int(out_buf.device_address)
+        in_nbytes = in_words * 4
+        out_nbytes = out_words * 4
+
+        out_buf[:] = 0
+        out_buf.flush()
+        mmio_timings_ms: List[float] = []
+        for it in range(repeats):
+            t0 = time.perf_counter()
+            mmio_arr[1] = 0x7000   # Clear MM2S IOC_Irq (W1C)
+            mmio_arr[13] = 0x7000  # Clear S2MM IOC_Irq (W1C)
+            mmio_arr[18] = out_addr
+            mmio_arr[22] = out_nbytes
+            mmio_arr[6] = in_addr
+            mmio_arr[10] = in_nbytes
+            while (mmio_arr[13] & 0x1002) != 0x1002:
+                pass
+            t1 = time.perf_counter()
+            mmio_timings_ms.append((t1 - t0) * 1e3)
+            if it == 0:
+                out_buf.invalidate()
+                c_mmio_chk = np.array(out_buf, dtype=np.int32).reshape(M, N)
+                if not np.array_equal(c_mmio_chk, C_golden):
+                    raise AssertionError(f"[{tag}] Direct MMIO DMA output mismatch against C_golden!")
+
         out_buf.invalidate()
         C_hw = np.array(out_buf, dtype=np.int32).reshape(M, N)
         diff = np.abs(C_hw.astype(np.int64) - C_golden.astype(np.int64))
@@ -192,18 +226,31 @@ def benchmark_single_overlay(
         med_ms = statistics.median(timings_ms)
         min_ms = min(timings_ms)
         mean_ms = statistics.mean(timings_ms)
-        gops = (total_ops / (med_ms * 1e-3)) / 1e9 if med_ms > 0 else 0.0
+
+        mmio_med_ms = statistics.median(mmio_timings_ms)
+        mmio_min_ms = min(mmio_timings_ms)
+        mmio_gops = (total_ops / (mmio_med_ms * 1e-3)) / 1e9 if mmio_med_ms > 0 else 0.0
         dma_bytes = (in_words + out_words) * 4
+        mmio_mb_s = (dma_bytes / (1024.0 * 1024.0)) / (mmio_med_ms * 1e-3) if mmio_med_ms > 0 else 0.0
+        mmio_speedup = (a9_numpy_ms / mmio_med_ms) if mmio_med_ms > 0 else 0.0
+
+        gops = (total_ops / (med_ms * 1e-3)) / 1e9 if med_ms > 0 else 0.0
         dma_mb_s = (dma_bytes / (1024.0 * 1024.0)) / (med_ms * 1e-3) if med_ms > 0 else 0.0
         speedup = (a9_numpy_ms / med_ms) if med_ms > 0 else 0.0
 
         return {
             "design_point": tag,
             "bitstream": bit_path.name,
+            "fclk0_mhz": actual_clk_mhz,
             "status": "PASS" if mismatches == 0 else "FAIL",
             "mismatches": mismatches,
             "max_abs_err": max_err,
             "checksum": checksum_hw,
+            "pl_mmio_min_ms": round(mmio_min_ms, 4),
+            "pl_mmio_median_ms": round(mmio_med_ms, 4),
+            "pl_mmio_gops": round(mmio_gops, 4),
+            "pl_mmio_mb_s": round(mmio_mb_s, 2),
+            "speedup_mmio_vs_cpu_numpy": round(mmio_speedup, 2),
             "pl_min_ms": round(min_ms, 4),
             "pl_median_ms": round(med_ms, 4),
             "pl_mean_ms": round(mean_ms, 4),
@@ -236,6 +283,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--acc-dtype", choices=["int32", "int64"], default="int32", help="Accumulator precision (default: int32)")
     parser.add_argument("--repeats", type=int, default=50, help="DMA timed repetitions per overlay (default: 50)")
     parser.add_argument("--warmup", type=int, default=5, help="Warm-up runs before timing (default: 5)")
+    parser.add_argument("--clock-mhz", type=float, default=100.0, help="PL FCLK0 frequency in MHz (default: 100.0)")
     parser.add_argument("--dma-name", type=str, default=None, help="Explicit AXI DMA IP name if non-default")
     parser.add_argument("--naive", action="store_true", help="Also run pure-Python triple-loop baseline on CPU/A9")
     parser.add_argument(
@@ -353,6 +401,7 @@ def main() -> int:
             warmup=args.warmup,
             dma_name=args.dma_name,
             a9_numpy_ms=cpu_stats["numpy_median_ms"],
+            target_clk_mhz=args.clock_mhz,
         )
         res["cpu_numpy_median_ms"] = cpu_stats["numpy_median_ms"]
         res["cpu_numpy_gops"] = cpu_stats["numpy_gops"]
@@ -362,8 +411,9 @@ def main() -> int:
         if res["status"] != "PASS":
             all_pass = False
         print(
-            f"{res['status']} | PL={res['pl_median_ms']:.4f} ms ({res['pl_gops']:.4f} GOPS, "
-            f"{res['dma_throughput_mb_s']:.1f} MB/s) | Speedup vs CPU NumPy={res['speedup_vs_cpu_numpy']:.2f}x"
+            f"{res['status']} | HW(MMIO)={res['pl_mmio_median_ms']:.4f} ms ({res['pl_mmio_gops']:.4f} GOPS, "
+            f"{res['pl_mmio_mb_s']:.1f} MB/s, {res['speedup_mmio_vs_cpu_numpy']:.2f}x vs A9) | "
+            f"PYNQ-API={res['pl_median_ms']:.4f} ms ({res['speedup_vs_cpu_numpy']:.2f}x)"
         )
 
     out_csv = Path(args.out_csv)

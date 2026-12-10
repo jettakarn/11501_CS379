@@ -29,8 +29,10 @@ gh-repo/
 │       ├── batch_run_summary.csv          # 8-point Vitis HLS 2022.2 C-sim, C-synth, and RTL Co-sim summary
 │       ├── batch_run_axis_summary.csv     # 8-point gemm_axis AXI-Stream HLS synthesis summary
 │       ├── vivado_impl_summary.*          # 8-point Vivado 2022.2 100 MHz post-implementation summary (.csv, .md)
-│       ├── hw_vs_model_calibration.*      # Unified Analytical Model vs. HLS vs. Vivado calibration report (.csv, .md)
-│       ├── hw_*.{png,svg}                 # Model vs. RTL latency, Pareto frontier, and Vivado utilization/power plots
+│       ├── pynq_board_results.csv         # 8-point physical PYNQ-Z2 @ 100 MHz on-board measurements (0 mismatches)
+│       ├── hw_vs_model_calibration.*      # Unified Model vs. HLS vs. Vivado vs. PYNQ-Z2 calibration report (.csv, .md)
+│       ├── hw_*.{png,svg}                 # Model vs. RTL vs. PYNQ-Z2 latency, Pareto, and Vivado power plots
+│       ├── pynq_onboard_speedup_*.{png,svg}# On-board PYNQ-Z2 speedup over ARM Cortex-A9, GOPS, and energy plots
 │       └── reports/{hls,vivado}/          # Archived Vitis HLS csynth/cosim and Vivado post-impl .rpt files (DP1-DP8)
 ├── hls/
 │   ├── gemm_config.h                      # Compile-time macros (dimensions, precision, loop order, tiling, unroll, partition)
@@ -99,8 +101,9 @@ python3 scripts/evaluate_hw_calibration.py
 ```
 
 Key reports in `dse/results/`:
-- `hw_vs_model_calibration.md`: Side-by-side 8-point comparison (`8/8` exact `II` and `DSP48` match, RTL Co-Sim cycle latencies from `418,129` down to `17,305` cycles, and quantitative error breakdown).
+- `hw_vs_model_calibration.md`: End-to-end 8-point calibration across **Ma et al. Model**, **Vitis HLS 2022.2 RTL Co-Sim**, **Vivado 2022.2 Implementation**, and **Physical PYNQ-Z2 Silicon @ 100.0 MHz** (`0` mismatches across `DP1`–`DP8`; `DP8` achieves **`0.4014 ms`** median / **`0.3946 ms`** min latency, **`1.3061 GOPS`**, **`116.77 MB/s`** DMA bandwidth, and **`5.75x` speedup / `5.08x` energy reduction** over ARM Cortex-A9 NumPy `2.3068 ms`).
 - `vivado_impl_summary.md`: Post-implementation utilization, positive timing slack (`WNS = +1.358 ns` to `+2.574 ns` at 100 MHz, `Fmax = 115.7–134.7 MHz`), and on-chip power (`1.703–1.874 W`) across `DP1`–`DP8`.
+- `pynq_board_results.csv`: Raw 100-run on-board PYNQ-Z2 benchmark measurements (both Direct Register-Level MMIO AXI-DMA and high-level `pynq.lib.dma` API).
 
 ---
 
@@ -137,8 +140,8 @@ python3 scripts/run_vivado_batch.py --points all --clock-mhz 100
 # Pre-flight check on any host (verifies all 8 matched .bit/.hwh pairs and golden vectors)
 python3 pynq/run_pynq_dse.py --overlay-dir pynq/overlays --check-only
 
-# On PYNQ-Z2 (measures ARM Cortex-A9 baseline + benchmarks all 8 PL bitstreams via AXI DMA)
-sudo python3 pynq/run_pynq_dse.py --overlay-dir pynq/overlays --naive
+# On PYNQ-Z2 (loads XRT + pynq-venv, locks FCLK0=100 MHz, measures A9 baseline + all 8 PL bitstreams)
+sudo bash -lc 'python3 pynq/run_pynq_dse.py --overlay-dir pynq/overlays --clock-mhz 100 --repeats 100 --naive'
 ```
 
 ---

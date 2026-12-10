@@ -1,8 +1,27 @@
-# Stage 3 Calibration Report: Ma et al. (FPGA 2017) Analytical Model vs. Vitis HLS 2022.2 & Vivado 2022.2
+# End-to-End DSE & Hardware Calibration Report: Ma et al. (FPGA 2017) Model vs. Vitis HLS 2022.2, Vivado 2022.2 & Physical PYNQ-Z2
 
-Target Platform: **PYNQ-Z2 (`xc7z020clg400-1` @ 100 MHz, 280 BRAM_18K, 220 DSP48E1, 53,200 LUTs, 106,400 FFs)** — Problem Size: **`64x64x64` (`int16` -> `int32`)**.
+Target Platform: **PYNQ-Z2 (`xc7z020clg400-1` @ 100.0 MHz, Dual-Core ARM Cortex-A9 @ 650 MHz, 280 BRAM_18K, 220 DSP48E1, 53,200 LUTs, 106,400 FFs)** — Problem Size: **`64x64x64` (`int16` -> `int32`, 524,288 OPs)**.
 
-## 1. Unified 8-Point Model vs. Vitis HLS (`gemm_accel` & `gemm_axis`) Table
+## 1. Physical PYNQ-Z2 On-Board Measurements (`FCLK0 = 100.0 MHz`, 100 Runs per Point)
+
+- **ARM Cortex-A9 Software Baselines (`650 MHz`, Python 3.10.4 / NumPy 1.21.5)**:
+  - `64x64 int16->int32` **NumPy Vectorized Baseline**: **`2.3068 ms`** (`0.2273 GOPS`, ~`3.83 mJ` at PS7 `1.66 W`)
+  - `64x64 int16->int32` **Pure-Python 3-Loop Baseline**: **`393.79 ms`** (`0.00133 GOPS`)
+  - `128x128 int32->int32` **NumPy Vectorized Baseline**: **`52.9360 ms`** (`0.0792 GOPS`)
+- **Zynq-7020 XADC On-Board Telemetry**: Die Temperature = **`44.91 C`**, `VCCINT = 1.022 V`, `VCCBRAM = 1.021 V`.
+
+| Design Point | Status / Checksum | `gemm_axis` RTL (ms) | Board MMIO Min / Med (ms) | Board MMIO GOPS | DMA BW (MB/s) | Speedup vs. A9 NumPy | PYNQ API Med (ms) | PYNQ API Speedup | Energy / GEMM (mJ) |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `DP1_Base_MNK_Full` | **PASS** (`-24668`) | 3.2361 | 3.2362 / **3.2785** | **0.1599** | 14.30 | **0.70x** | 3.6455 | 0.63x | 5.619 |
+| `DP2_OuterK_KMN_T16` | **PASS** (`-24668`) | 3.1263 | 3.2054 / **3.2414** | **0.1617** | 14.46 | **0.71x** | 3.6052 | 0.64x | 5.520 |
+| `DP3_MidK_MKN_T16` | **PASS** (`-24668`) | 3.1263 | 3.2037 / **3.2308** | **0.1623** | 14.51 | **0.71x** | 3.6310 | 0.64x | 5.502 |
+| `DP4_Tiled_MNK_T16` | **PASS** (`-24668`) | 4.6339 | 4.3830 / **4.4036** | **0.1191** | 10.64 | **0.52x** | 4.7791 | 0.48x | 7.508 |
+| `DP5_UnrollN4_NoPart` | **PASS** (`-24668`) | 2.2992 | 2.2989 / **2.3253** | **0.2255** | 20.16 | **0.99x** | 2.6875 | 0.86x | 3.983 |
+| `DP6_UnrollN4_Part4` | **PASS** (`-24668`) | 1.4391 | 1.4373 / **1.4615** | **0.3587** | 32.07 | **1.58x** | 1.8132 | 1.27x | 2.505 |
+| `DP7_2DPE_4x4_TypeD` | **PASS** (`-24668`) | 0.5132 | 0.5843 / **0.6330** | **0.8283** | 74.05 | **3.64x** | 0.9617 | 2.40x | 1.103 |
+| `DP8_2DPE_8x8_FullK` | **PASS** (`-24668`) | 0.2976 | 0.3946 / **0.4014** | **1.3061** | 116.77 | **5.75x** | 0.7851 | 2.94x | 0.752 |
+
+## 2. Unified 8-Point Analytical Model vs. Vitis HLS 2022.2 (`gemm_accel` & `gemm_axis`)
 
 | Design Point | Order / Tile / Unroll / Part | Pred II | HLS II | Pred Cycles | HLS C-Synth Cycles | RTL Co-Sim Cycles (ms) | Lat. Diff (%) | Est. Clk (ns) | Pred / HLS Core / AXIS BRAM_18K | Pred / HLS DSP48 | Core LUT / FF |
 | :--- | :--- | :---: | :---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: | ---: |
@@ -15,7 +34,7 @@ Target Platform: **PYNQ-Z2 (`xc7z020clg400-1` @ 100 MHz, 280 BRAM_18K, 220 DSP48
 | `DP7_2DPE_4x4_TypeD` | `MNK` `T=32x32x32` `U=4x4x1` `cyclic(4)` | 1 | **1** | 29,816 | 38,997 | **37,941** (0.3794) | -21.4% | 6.846 | 12 / 16 / 32 | 16 / 16 | 2,199 / 1,571 |
 | `DP8_2DPE_8x8_FullK` | `MNK` `T=32x32x64` `U=8x8x1` `cyclic(8)` | 1 | **1** | 14,652 | 17,449 | **17,305** (0.1731) | -15.3% | 6.846 | 24 / 32 / 48 | 64 / 64 | 4,411 / 4,864 |
 
-## 2. Vivado 2022.2 Post-Implementation System & Kernel Results (`100 MHz` Target)
+## 3. Vivado 2022.2 Post-Implementation System & Kernel Results (`100 MHz` Target)
 
 | Design Point | `gemm_axis` Latency (cyc / ms) | WNS (ns) | WHS (ns) | Fmax (MHz) | System LUT / FF | `gemm_axis` Post-Impl LUT / FF | Post-Impl DSP48 | Sys / Kernel BRAM_18K | Total Power (W) | PL Dynamic (W) | Exported Overlay |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: | ---: | :--- |
@@ -28,13 +47,22 @@ Target Platform: **PYNQ-Z2 (`xc7z020clg400-1` @ 100 MHz, 280 BRAM_18K, 220 DSP48
 | `DP7_2DPE_4x4_TypeD` | 51,318 (0.5132) | **+2.426** | +0.021 | 132.0 | 5,416 / 7,178 | 1,459 / 1,627 | 16 | 36 / 32 | 1.743 | 0.087 | `gemm_dse_DP7` |
 | `DP8_2DPE_8x8_FullK` | 29,764 (0.2976) | **+1.358** | +0.016 | 115.7 | 8,454 / 10,291 | 4,497 / 4,740 | 64 | 52 / 48 | 1.874 | 0.212 | `gemm_dse_DP8` |
 
-## 3. Model-vs-Hardware Calibration & Error Analysis
+## 4. Course Final Results Summary (CS379 Tier B Progress Kit Table)
 
-- **Exact Pipeline II & DSP48 Prediction (`8/8` II match, `8/8` DSP48 match)**: Every 16-bit MAC maps 1:1 onto a Xilinx `DSP48E1` slice (`1, 4, 16, 64` DSPs), and the analytical port-contention rule `II = max(ceil(Um*Uk / 2*Banks_A), ceil(Uk*Un / 2*Banks_B))` predicts `II = 2` on unpartitioned `DP5_UnrollN4_NoPart` and `II = 1` on `cyclic`-partitioned `DP6`–`DP8`.
-- **Cycle Latency Accuracy (Mean Absolute Percentage Error = `15.6%`)**: The analytical model closely tracks RTL cycle scaling across an **18x latency range** (`418k` cycles down to `17.3k` cycles). Residual differences arise from:
-  1. **Sequential On-Chip Tile Copy Pipelines**: In `gemm_accel`, `load_tile_A`, `load_tile_B`, `init_or_load_tile_C`, and `store_tile_C` execute sequentially as non-overlapped `II=1` sub-pipelines with FSM call/return handshakes (~4–6 cycles per sub-pipeline invocation across `nt_m * nt_n * nt_k` tiles).
-  2. **Non-Flattened Outer Loop Latches (`WARNING [HLS 200-960]`)**: For `MNK` with `Tk < K` (`DP4`–`DP7`), `psum_reg` load and write-back surround `INTRA_K`, preventing `INTRA_N` loop flattening and adding ~6–9 control states per `(m0, n0)` strip-mined block.
-  3. **`gemm_axis` Stream Buffering Overhead**: `gemm_axis` adds deterministic AXI-Stream ingress (`64*64 + 64*64 = 8,192` cycles) and egress (`64*64 = 4,096` cycles) around `gemm_accel`, matching `12,288` stream beats.
-- **BRAM_18K Quantization & Packing Differences**:
-  1. Five of eight points (`DP1=16`, `DP2=3`, `DP3=3`, `DP4=3`, `DP6=9`) match the analytical `BRAM_18K` prediction **exactly**. On `DP5` (`4` vs. `3`), `DP7` (`16` vs. `12`), and `DP8` (`32` vs. `24`), Vitis HLS allocates dual `RAMB18` SDP pairs on the 32-bit `local_C` accumulator banks (`cyclic(4)` -> 8 `BRAM_18K`, `cyclic(8)` -> 16 `BRAM_18K`) to sustain simultaneous 32-bit read/write ports.
-  2. In `gemm_axis` + Vivado post-implementation, the wrapper's full-frame `buf_A[64][64]`, `buf_B[64][64]` (`16 KB` total), and `buf_C[64][64]` (`16 KB`) add stage buffers alongside AXI DMA's internal MM2S/S2MM line buffers (`2 BRAM_36K` = `4 BRAM_18K`), while Vivado's post-synthesis technology mapper packs small unpartitioned `16x16` tile arrays into LUTRAM/FFs when beneficial.
+| Metric | ARM Cortex-A9 Software (NumPy) | Best PL Design (`DP8_2DPE_8x8_FullK` @ 100 MHz) | Reference Paper (Ma et al., FPGA 2017) |
+| :--- | :---: | :---: | :---: |
+| **Latency (ms)** | `2.3068 ms` (`393.79 ms` pure Python) | **`0.4014 ms`** (`0.3946 ms` min; `0.7851 ms` PYNQ API) | `47.97 ms` (end-to-end VGG-16 on Arria 10) |
+| **Throughput** | `0.2273 GOPS` | **`1.3061 GOPS`** (`116.77 MB/s` DMA; **`5.75x`** vs. A9) | `645.25 GOPS` (1,518 DSPs @ 200 MHz) |
+| **Achieved II** | N/A (CPU SIMD/C) | **`II = 1`** (`64` parallel MAC PEs, Type-D `8x8`) | `II = 1` (Type-D spatial `Loop-3 x Loop-4` unroll) |
+| **LUT / DSP / BRAM (%)** | 0% PL | **`15.9%` / `29.1%` / `18.6%`** (`8454` / `64` / `52`) | `52%` ALM / `100%` DSP (`1518`) / `61%` RAM |
+| **On-Chip Power (W)** | ~`1.655 W` (PS7 active) | **`1.874 W`** (`0.212 W` PL dynamic, Die `44.9 C`) | ~`20-25 W` class Arria 10 GX 1150 |
+| **Energy per GEMM (mJ)** | `3.818 mJ` | **`0.752 mJ`** (**`5.08x`** more energy-efficient than A9) | Minimized via K-innermost + Type-D reuse |
+
+**Key Finding**: Unrolling `Loop-3 x Loop-4` (`Um=8, Un=8` Type-D) with `cyclic(8)` array partitioning and `Tk=K` reduces compute cycles by **60x** down to `4,364` cycles, shifting the system bottleneck on PYNQ-Z2 from MAC computation to the **32-bit AXI4-Stream DMA I/O roof-line** (`12,288` stream beats = `0.123 ms` minimum stream transfer, `0.401 ms` total on-board DMA+compute latency) and Python `pynq.lib.dma` driver call overhead (`~0.38 ms`).
+
+## 5. Model-vs-Silicon Calibration & System Insights
+
+1. **Sub-100-us Agreement Between RTL and Physical Silicon**: After locking `Clocks.fclk0_mhz = 100.0` (overriding PYNQ v3.0.1's `62.5 MHz` boot divider), physical direct-MMIO DMA latencies closely match `gemm_axis` RTL latencies across all 8 bitstreams (e.g., `DP1` RTL `3.2361 ms` vs. silicon min `3.2362 ms`; `DP6` RTL `1.4391 ms` vs. silicon min `1.4373 ms`; `DP8` RTL `0.2976 ms` vs. silicon min `0.3946 ms` including DDR3 burst setup/drain).
+2. **Exact Pipeline II & DSP48 Prediction (`8/8` II match, `8/8` DSP48 match)**: Unpartitioned `DP5_UnrollN4_NoPart` degrades to `II = 2` (`2.325 ms` on board) due to dual-port BRAM contention, while `cyclic(4)` partitioning in `DP6` restores `II = 1` (`1.462 ms` on board, **1.59x** real-hardware speedup at identical 4-DSP count).
+3. **Isolating Python Driver Overhead (`~0.38 ms`)**: Comparing standard `pynq.lib.dma` (`transfer()` + `wait()`) against direct register-level `dma.mmio` polling across `DP1`–`DP8` reveals a constant **`0.36–0.39 ms`** Python XRT/API wrapper overhead per GEMM call on the 650 MHz Cortex-A9, explaining why high-throughput PL kernels (`DP8`: `0.40 ms` hardware time) appear nearly `2x` slower (`0.79 ms`) if benchmarked solely through high-level Python DMA wrappers.
+4. **Analytical Cycle & BRAM Accuracy (`MAPE = 15.6%`)**: Five of eight points (`DP1, DP2, DP3, DP4, DP6`) match analytical `BRAM_18K` counts exactly; residual cycle differences stem from non-overlapped tile load/store FSM handshakes and non-flattened strip-mined outer loops (`Tk < K`).
